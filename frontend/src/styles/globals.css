@@ -1,0 +1,1878 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: var(--font);
+  font-size: var(--t-md);
+  font-weight: 400;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Backdrop ---------- */
+
+.backdrop,
+.backdrop::before,
+.dots,
+.dot-wave,
+.dot-ring {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* The grid, counted from the middle so it is even on both sides. */
+.backdrop {
+  position: fixed;
+  z-index: -1;
+  container-type: size;
+  background:
+    linear-gradient(90deg, var(--grid) 1px, transparent 0) center top / 48px 48px,
+    linear-gradient(var(--grid) 1px, transparent 0) center top / 48px 48px;
+}
+
+/* A "+" in each corner of the window: one line across and one down. */
+.backdrop::before {
+  /* Small enough to stay in the page margin on a phone. */
+  --in: 2px;
+  --arm: 3px;
+  --size: calc(var(--arm) * 2 + 1px);
+  --mid: calc(var(--in) + var(--arm));
+  --across: linear-gradient(var(--marks) 0 0);
+  content: "";
+  z-index: 1;
+  background:
+    var(--across) left var(--in) top var(--mid) / var(--size) 1px,
+    var(--across) left var(--mid) top var(--in) / 1px var(--size),
+    var(--across) right var(--in) top var(--mid) / var(--size) 1px,
+    var(--across) right var(--mid) top var(--in) / 1px var(--size),
+    var(--across) left var(--in) bottom var(--mid) / var(--size) 1px,
+    var(--across) left var(--mid) bottom var(--in) / 1px var(--size),
+    var(--across) right var(--in) bottom var(--mid) / var(--size) 1px,
+    var(--across) right var(--mid) bottom var(--in) / 1px var(--size);
+  background-repeat: no-repeat;
+}
+
+/* Halftone dots in two corners of the window. Each corner is an L: a strip down
+   the side margin and a band along the top or bottom, both faded out before they
+   reach the game. The sizes follow .shell, which this layer sits outside of. */
+.dot-corner {
+  --board: min(760px, 100cqw - 48px, max(320px, 100dvh - 360px));
+  --margin: calc(50cqw - max(var(--board), min(100cqw - 24px, 600px)) / 2);
+  --band: max(var(--margin), 120px) var(--reach);
+  --strip: var(--margin) 88cqh;
+  --fade: #000 40%, rgba(0, 0, 0, 0.45) 72%, transparent;
+  position: absolute;
+  width: max(var(--margin), 120px);
+  height: 88cqh;
+  mask:
+    radial-gradient(var(--band) at var(--corner), var(--fade)),
+    radial-gradient(var(--strip) at var(--corner), var(--fade));
+}
+
+.dot-corner.at-top {
+  --corner: 100% 0;
+  --reach: 200px;
+  top: 0;
+  right: 0;
+}
+
+.dot-corner.at-bottom {
+  --corner: 0 100%;
+  --reach: 120px;
+  bottom: 0;
+  left: 0;
+}
+
+.dots .dot-corner,
+.dot-ring {
+  --dot: var(--dot-dark);
+  --dots-at: radial-gradient(
+    circle,
+    var(--dot) calc(var(--r) - 0.4px),
+    transparent calc(var(--r) + 0.6px)
+  );
+  background:
+    var(--dots-at) 0 0 / 12px 12px,
+    var(--dots-at) 6px 6px / 12px 12px;
+}
+
+:root[data-theme="light"] :is(.dots .dot-corner, .dot-ring) {
+  --dot: var(--dot-light);
+}
+
+.dots .dot-corner {
+  --r: 2px;
+  opacity: var(--dots);
+}
+
+.dot-wave.is-cut {
+  opacity: 0;
+  transition: opacity var(--dot-cut) linear;
+}
+
+/* The wave: rings of larger dots over the same grid, lit one after another. */
+.dot-ring {
+  --r: 3px;
+  --mid: calc((var(--ring) + 0.5) / var(--dot-rings) * 100%);
+  --wide: calc(100% / var(--dot-rings));
+  mask: radial-gradient(
+    farthest-side at var(--corner),
+    transparent calc(var(--mid) - var(--wide)),
+    #000 var(--mid),
+    transparent calc(var(--mid) + var(--wide))
+  );
+  opacity: 0;
+  animation: dot-swell var(--dot-pulse) ease-out calc(var(--ring) * var(--dot-step));
+}
+
+@keyframes dot-swell {
+  35% { opacity: var(--dots-peak); }
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
+}
+
+h1,
+h2,
+h3,
+strong {
+  font-weight: 500;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+button,
+select,
+input,
+textarea,
+kbd {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Small capitals with a short magenta line under their start. */
+.label {
+  position: relative;
+  font-size: var(--t-label);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.label::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: 18px;
+  height: 2px;
+  background: var(--magenta);
+}
+
+/* Headline lettering, misprinted in cyan and magenta. */
+.comic {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  font-family: var(--font-title);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.comic::before,
+.comic::after {
+  content: attr(data-text);
+  /* The empty text after the slash keeps screen readers from repeating it. */
+  content: attr(data-text) / "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.comic::before {
+  color: var(--cyan);
+  transform: translate(-1.5px, -0.5px);
+}
+
+.comic::after {
+  color: var(--magenta);
+  transform: translate(1.5px, 1px);
+}
+
+/* ---------- Layout ----------
+
+   One column. Its width does not follow the board, which gets smaller on short
+   windows: the counter and the controls always have the room they need. */
+
+.app {
+  padding: var(--s2) var(--s3) var(--s5);
+}
+
+.shell {
+  container-type: inline-size;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.shell > * {
+  /* Height taken by everything above and below the board. */
+  --around-board: 356px;
+  --board-size: min(100cqw, max(320px, 100dvh - var(--around-board)));
+  width: max(var(--board-size), min(100cqw, 600px));
+  margin-inline: auto;
+}
+
+.game {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s3);
+}
+
+/* Tooltips and the board's badge hang over what comes after them. */
+.game > .meta {
+  position: relative;
+  z-index: 2;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  position: relative;
+  z-index: 3;
+  margin-bottom: var(--s2);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.brand-mark {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+}
+
+.brand h1 {
+  font-size: 1.625rem;
+  line-height: 1.2;
+}
+
+/* Runs once when the title appears: on load, and again after a win. */
+.brand .comic::before {
+  animation: glitch-a var(--title-glitch) steps(1) 300ms;
+}
+
+.brand .comic::after {
+  animation: glitch-b var(--title-glitch) steps(1) 300ms;
+}
+
+@keyframes glitch-a {
+  0% { transform: translate(-7px, 1px); clip-path: inset(0 0 52% 0); }
+  25% { transform: translate(5px, -1px); clip-path: inset(40% 0 20% 0); }
+  50% { transform: translate(-4px, 0); clip-path: inset(18% 0 34% 0); }
+  75% { transform: translate(-2.5px, 0); }
+}
+
+@keyframes glitch-b {
+  0% { transform: translate(7px, 0); clip-path: inset(46% 0 0 0); }
+  25% { transform: translate(-5px, 1px); clip-path: inset(0 0 60% 0); }
+  50% { transform: translate(4px, 1px); clip-path: inset(30% 0 10% 0); }
+  75% { transform: translate(2.5px, 1px); }
+}
+
+.header-actions {
+  display: flex;
+  gap: var(--s1);
+}
+
+/* ---------- Board file ---------- */
+
+.board-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s1) var(--s4);
+  min-height: 20px;
+}
+
+.board-file dl {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.board-file dl > div + div {
+  margin-left: var(--s2);
+  padding-left: var(--s2);
+  border-left: 1px solid var(--border-strong);
+}
+
+.board-file dd {
+  font-size: var(--t-xs);
+  line-height: 1.3;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* The two halves share a row when both fit whole, and stack when not. */
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s4);
+}
+
+/* ---------- Buttons and the level list ---------- */
+
+.btn,
+.select {
+  height: var(--control);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background-color: var(--surface);
+  color: var(--text);
+  font-size: var(--t-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--fast) ease,
+    border-color var(--fast) ease;
+}
+
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  padding: 0 var(--s4);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.btn svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.75;
+}
+
+.btn:hover,
+.select:hover {
+  background-color: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+.btn:active:not([aria-disabled="true"]) {
+  background-color: var(--surface-pressed);
+  border-color: var(--text);
+  transform: translateY(1px);
+}
+
+.btn[aria-disabled="true"],
+.select:disabled {
+  background-color: transparent;
+  border-color: var(--border);
+  border-style: dashed;
+  color: var(--text-disabled);
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* The way on, in dialogs and cards. */
+.btn-strong {
+  border-color: var(--text);
+}
+
+.btn-primary {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+.btn-primary:active:not([aria-disabled="true"]) {
+  background-color: var(--primary-pressed);
+}
+
+.icon-btn {
+  width: var(--control);
+  padding: 0;
+}
+
+.select {
+  min-width: 0;
+  padding: 0 30px 0 var(--s3);
+  appearance: none;
+  /* The arrow: two triangles side by side. */
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-muted) 0),
+    linear-gradient(135deg, var(--text-muted) 50%, transparent 0);
+  background-position:
+    right 17px center,
+    right 12px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  text-overflow: ellipsis;
+}
+
+.select option {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* Tooltips repeat the button's accessible name, so they are visual only. */
+[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  z-index: 30;
+  padding: 5px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--t-xs);
+  font-weight: 400;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -4px);
+  transition:
+    opacity var(--fast) ease,
+    transform var(--fast) ease,
+    visibility var(--fast);
+}
+
+[data-tip-align="end"]::after {
+  left: auto;
+  right: 0;
+  transform: translate(0, -4px);
+}
+
+[data-tip]:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+[data-tip-align="end"]:focus-visible::after {
+  transform: none;
+}
+
+@media (hover: hover) {
+  [data-tip]:hover::after {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+    transition-delay: var(--tooltip-delay);
+  }
+
+  [data-tip-align="end"]:hover::after {
+    transform: none;
+  }
+}
+
+/* ---------- Move counter ---------- */
+
+.counter {
+  --tone: var(--text);
+  --tone-bar: var(--bar);
+  position: relative;
+  flex: 1 1 190px;
+  padding: var(--s2) var(--s3) 10px;
+}
+
+/* Corner brackets: a full border with all but its corners masked away. */
+.counter::before {
+  --arm: 9px;
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--text-muted);
+  mask:
+    linear-gradient(90deg, #000 var(--arm), transparent 0 calc(100% - var(--arm)), #000 0) intersect,
+    linear-gradient(#000 var(--arm), transparent 0 calc(100% - var(--arm)), #000 0);
+  pointer-events: none;
+}
+
+.counter-low {
+  --tone: var(--low);
+  --tone-bar: var(--bar-low);
+}
+
+.counter-critical {
+  --tone: var(--danger);
+  --tone-bar: var(--bar-critical);
+}
+
+.counter-solved {
+  --tone: var(--ok);
+}
+
+.counter-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.counter-score {
+  font-size: var(--t-score);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--tone);
+}
+
+/* Old and new digit share one grid cell and roll past each other inside it. */
+.roll {
+  position: relative;
+  display: inline-flex;
+}
+
+.roll-digit {
+  display: inline-grid;
+  overflow: hidden;
+}
+
+.roll-digit > span {
+  grid-area: 1 / 1;
+}
+
+.counter-caption {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--t-xs);
+  line-height: 1.35;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.counter-caption strong {
+  font-size: var(--t-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.counter-track {
+  height: 3px;
+  margin-top: var(--s2);
+  background: var(--track);
+  overflow: hidden;
+}
+
+.counter-fill {
+  height: 100%;
+  background: var(--tone-bar);
+  transform-origin: left;
+  transition: transform var(--slow) var(--ease);
+}
+
+.level-bar {
+  display: flex;
+  flex: 1 1 300px;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.level-bar .select {
+  flex: 1 1 auto;
+}
+
+/* ---------- Message: a comic caption ---------- */
+
+.message {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  min-height: var(--control);
+}
+
+.message p {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: 7px 12px;
+  border: 1px solid var(--on-yellow);
+  background: var(--yellow);
+  color: var(--on-yellow);
+  font-size: var(--t-sm);
+  font-weight: 500;
+  line-height: 1.35;
+  /* Not `transform`: the entrance animation uses that one. */
+  rotate: -1deg;
+}
+
+.message svg,
+.message .btn {
+  flex-shrink: 0;
+}
+
+/* ---------- Board ---------- */
+
+/* The tiles are true squares with no rounding anywhere. Everything here is a
+   whole number of screen pixels (--px, from utils/devicePixels.ts): a tile takes
+   as many as fit, and the frame closes up around them. */
+@property --cell {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+.board-stage {
+  --gap: round(nearest, 1px, var(--px, 1px));
+  --stroke: round(nearest, 2px, var(--px, 1px));
+  --rim-pad: round(nearest, 3px, var(--px, 1px));
+  --pad: round(nearest, 4px, var(--px, 1px));
+  /* The frame's edge and padding and the board's own, on both sides. */
+  --chrome: calc(2 * (var(--gap) + var(--rim-pad) + var(--pad)));
+  --cell: round(
+    down,
+    (var(--board-size) - var(--chrome) - (var(--n) - 1) * var(--gap)) / var(--n),
+    var(--px, 1px)
+  );
+  --pitch: calc(var(--cell) + var(--gap));
+  --field: calc(var(--n) * var(--pitch) - var(--gap));
+  position: relative;
+  min-width: 0;
+}
+
+/* Browsers from before 2024 get the same squares without the snapping. */
+@supports not (width: round(down, 1px, 1px)) {
+  .board-stage {
+    --gap: 1px;
+    --stroke: 2px;
+    --rim-pad: 3px;
+    --pad: 4px;
+    --cell: calc(
+      (var(--board-size) - var(--chrome) - (var(--n) - 1) * var(--gap)) / var(--n)
+    );
+  }
+}
+
+.board-frame {
+  position: relative;
+  width: calc(var(--field) + var(--chrome));
+  margin: 0 auto;
+  padding: var(--rim-pad);
+  border: var(--gap) solid var(--board-edge);
+  background: var(--board-bg);
+  box-shadow: var(--shadow-print);
+}
+
+.board-field {
+  position: relative;
+  aspect-ratio: 1;
+}
+
+.board {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: repeat(var(--n), var(--cell));
+  gap: var(--gap);
+  padding: var(--pad);
+  background: var(--board-bg);
+  overflow: hidden;
+}
+
+.board-row {
+  display: grid;
+  grid-template-columns: repeat(var(--n), var(--cell));
+  gap: var(--gap);
+}
+
+.c-0 { --tile: var(--c0); --ink: var(--ink0); --line: var(--line0); --dot-dark: var(--dot-dark0); --dot-light: var(--dot-light0); }
+.c-1 { --tile: var(--c1); --ink: var(--ink1); --line: var(--line1); --dot-dark: var(--dot-dark1); --dot-light: var(--dot-light1); }
+.c-2 { --tile: var(--c2); --ink: var(--ink2); --line: var(--line2); --dot-dark: var(--dot-dark2); --dot-light: var(--dot-light2); }
+.c-3 { --tile: var(--c3); --ink: var(--ink3); --line: var(--line3); --dot-dark: var(--dot-dark3); --dot-light: var(--dot-light3); }
+.c-4 { --tile: var(--c4); --ink: var(--ink4); --line: var(--line4); --dot-dark: var(--dot-dark4); --dot-light: var(--dot-light4); }
+.c-5 { --tile: var(--c5); --ink: var(--ink5); --line: var(--line5); --dot-dark: var(--dot-dark5); --dot-light: var(--dot-light5); }
+.c-6 { --tile: var(--c6); --ink: var(--ink6); --line: var(--line6); --dot-dark: var(--dot-dark6); --dot-light: var(--dot-light6); }
+.c-7 { --tile: var(--c7); --ink: var(--ink7); --line: var(--line7); --rim: var(--rim7); --dot-dark: var(--dot-dark7); --dot-light: var(--dot-light7); }
+
+/* Colour-blind symbols, outlined in the opposite tone. */
+.mark path {
+  fill: var(--ink);
+  stroke: var(--line);
+  stroke-width: 2.4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.mark text {
+  fill: var(--line);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* A loose tile: a flat square, a little darker towards the bottom. */
+.cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--cell);
+  aspect-ratio: 1;
+  border-radius: 0;
+  background: var(--matte), var(--tile);
+  box-shadow: inset 0 0 0 var(--gap) var(--rim, transparent);
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--fast) ease-out;
+}
+
+.cell .mark {
+  width: 70%;
+  height: 70%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.board[data-size="16"] .cell .mark {
+  width: 78%;
+  height: 78%;
+}
+
+.cell:active {
+  transform: scale(0.86);
+}
+
+/* The player's area. The tiles stay the squares they were. Behind each one a
+   second layer (::after) also fills the gap towards neighbours in the area, and
+   draws this tile's part of the outline: a line on every open side, and a
+   square in each corner where the outline turns inwards. */
+.cell.flooded {
+  --fill-right: calc(var(--gap) * -1);
+  --fill-bottom: calc(var(--gap) * -1);
+  --top: 0px;
+  --right: 0px;
+  --bottom: 0px;
+  --left: 0px;
+  --tl: 0;
+  --tr: 0;
+  --br: 0;
+  --bl: 0;
+  z-index: 1;
+  background: var(--tile);
+  box-shadow: none;
+}
+
+.cell.flooded::after {
+  /* A square that also crosses the gap. */
+  --wide: calc(var(--stroke) + var(--gap));
+  content: "";
+  position: absolute;
+  inset: 0 var(--fill-right) var(--fill-bottom) 0;
+  z-index: -1;
+  background:
+    linear-gradient(var(--board-bg) 0 0) 100% 100% /
+      calc(var(--br) * var(--gap)) calc(var(--br) * var(--gap)) no-repeat,
+    linear-gradient(var(--outline) 0 0) 0 0 /
+      calc(var(--tl) * var(--stroke)) calc(var(--tl) * var(--stroke)) no-repeat,
+    linear-gradient(var(--outline) 0 0) 100% 0 /
+      calc(var(--tr) * var(--wide)) calc(var(--tr) * var(--stroke)) no-repeat,
+    linear-gradient(var(--outline) 0 0) 100% 100% /
+      calc(var(--br) * var(--wide)) calc(var(--br) * var(--wide)) no-repeat,
+    linear-gradient(var(--outline) 0 0) 0 100% /
+      calc(var(--bl) * var(--stroke)) calc(var(--bl) * var(--wide)) no-repeat,
+    /* One shade over the whole board, so the area has no stripes. */
+    var(--matte) 0 calc(var(--row) * var(--pitch) * -1) / 100% var(--field) no-repeat,
+    var(--tile);
+  box-shadow:
+    inset 0 var(--top) 0 var(--outline),
+    inset var(--left) 0 0 var(--outline),
+    inset 0 calc(var(--bottom) * -1) 0 var(--outline),
+    inset calc(var(--right) * -1) 0 0 var(--outline);
+}
+
+.cell.edge-top { --top: var(--stroke); }
+.cell.edge-right { --right: var(--stroke); --fill-right: 0px; }
+.cell.edge-bottom { --bottom: var(--stroke); --fill-bottom: 0px; }
+.cell.edge-left { --left: var(--stroke); }
+.cell.nook-tl { --tl: 1; }
+.cell.nook-tr { --tr: 1; }
+.cell.nook-br { --br: 1; }
+.cell.nook-bl { --bl: 1; }
+
+/* Tiles a click would capture. */
+.cell.preview-capture {
+  z-index: 3;
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 0 0 2px #ffffff,
+    inset 0 0 0 3px #07070c;
+}
+
+/* The area's second layer covers the shadow inside the tile itself. */
+.cell.flooded:focus-visible::after {
+  box-shadow: inset 0 0 0 3px #07070c;
+}
+
+.cell:focus-visible {
+  z-index: 5;
+  outline: 3px solid #ffffff;
+  outline-offset: -1px;
+  box-shadow:
+    inset 0 0 0 3px #07070c,
+    0 0 0 4px #07070c;
+}
+
+@media (hover: hover) {
+  .cell:hover {
+    filter: brightness(1.08);
+  }
+}
+
+.capture-badge {
+  position: absolute;
+  z-index: 6;
+  padding: 2px 7px;
+  border: 1px solid #f4f1e8;
+  background: #07070c;
+  color: #f4f1e8;
+  font-size: var(--t-sm);
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 5px));
+}
+
+.capture-badge.is-below {
+  transform: translate(-50%, 5px);
+}
+
+/* ---------- Remaining tiles ----------
+
+   First the stacked bar: the strip stands for the whole board, so what has
+   been captured is its empty part. */
+
+.remaining {
+  --strip: 12px;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin-bottom: var(--s2);
+}
+
+.remaining.has-marks {
+  --strip: 20px;
+}
+
+/* The line under the label would sit lower than the strip. */
+.remaining .label::after {
+  bottom: -1px;
+}
+
+.remaining ul {
+  display: flex;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+  height: var(--strip);
+  border-radius: 3px;
+  background: var(--track);
+  overflow: hidden;
+  /* Its size is fixed, so moving segments never lay out the page again. */
+  contain: strict;
+}
+
+.remaining ul::after {
+  content: "";
+  flex: var(--captured) 1 0;
+  order: 1;
+  transition: flex-grow var(--slow) var(--ease);
+}
+
+.remaining li {
+  position: relative;
+  display: grid;
+  flex: var(--left) 1 0;
+  place-items: center;
+  min-width: 3px;
+  background: var(--tile);
+  box-shadow: inset 0 0 0 1px var(--rim, transparent);
+  transition: flex-grow var(--slow) var(--ease);
+}
+
+.remaining.has-marks li {
+  min-width: 18px;
+}
+
+.remaining-chip {
+  display: grid;
+  place-items: center;
+}
+
+.remaining-chip .mark {
+  width: 17px;
+  height: 17px;
+  overflow: visible;
+}
+
+.remaining-bar,
+.remaining-count {
+  display: none;
+}
+
+/* Cleared colours wait at the end of the strip as outlines. */
+.remaining li.is-cleared {
+  flex: 0 0 var(--strip);
+  order: 2;
+  background: none;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tile), #f4f1e8 45%);
+}
+
+.remaining-note,
+.remaining-count {
+  font-size: var(--t-xs);
+  line-height: 1.3;
+  color: var(--text-muted);
+}
+
+@media (min-width: 1100px) {
+  /* On the right, the strip only has what the panel leaves. */
+  .dot-corner.at-top {
+    --panel: min(176px, 50vw - var(--board) / 2 - 52px);
+    --strip: calc(50cqw - var(--board) / 2 - 28px - var(--panel)) 88cqh;
+  }
+
+  .remaining {
+    position: absolute;
+    top: 0;
+    left: calc(50% + var(--board-size) / 2 + 28px);
+    display: block;
+    /* As much as the window leaves beside the board, up to 176px. */
+    width: min(176px, 50vw - var(--board-size) / 2 - 52px);
+    margin: 0;
+    padding: var(--s3);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+  }
+
+  .remaining .label::after {
+    bottom: -3px;
+  }
+
+  .remaining ul {
+    display: grid;
+    gap: var(--s2);
+    height: auto;
+    margin-top: 14px;
+    border-radius: 0;
+    background: none;
+    overflow: visible;
+    contain: none;
+  }
+
+  .remaining ul::after,
+  .remaining-note {
+    display: none;
+  }
+
+  .remaining li,
+  .remaining li.is-cleared {
+    grid-template-columns: var(--chip) minmax(0, 1fr) 42px;
+    gap: 6px;
+    order: 0;
+    height: 20px;
+    background: none;
+    box-shadow: none;
+  }
+
+  .remaining {
+    --chip: 10px;
+  }
+
+  .remaining.has-marks {
+    --chip: 20px;
+  }
+
+  .remaining-chip {
+    width: var(--chip);
+    height: var(--chip);
+    border-radius: 2px;
+    background: var(--tile);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tile), var(--text) 25%);
+  }
+
+  .is-cleared .remaining-chip {
+    background: none;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tile), var(--text) 45%);
+  }
+
+  .remaining-bar {
+    display: block;
+    justify-self: stretch;
+    height: 5px;
+    background: var(--track);
+    overflow: hidden;
+  }
+
+  .remaining-bar::before {
+    content: "";
+    display: block;
+    height: 100%;
+    background: var(--tile);
+    box-shadow: inset 0 0 0 1px var(--rim, transparent);
+    transform: scaleX(var(--share));
+    transform-origin: left;
+    transition: transform var(--slow) var(--ease);
+  }
+
+  .remaining-count {
+    display: block;
+    justify-self: end;
+  }
+}
+
+/* ---------- Tile effects ----------
+
+   Only transform and opacity move, so the browser can run a full 16 x 16 board
+   without repainting it. Brightness and colour changes are a sheet (::before)
+   fading over the tile, which is far cheaper than a filter on each one. Every
+   class here is taken off when the effect is cancelled, and that alone stops
+   it. */
+
+.tile-absorb::before,
+.tile-undo::before,
+.tile-recolour::before,
+.tile-dfs-tendril::before,
+.board-wave .cell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* A click: a ring of light runs out from the tile over the whole board. */
+.board-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.light-ripple {
+  position: absolute;
+  width: 90%;
+  aspect-ratio: 1;
+  margin: -45% 0 0 -45%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 255, 255, 0.05) 45%,
+    rgba(255, 255, 255, 0.5) 82%,
+    rgba(255, 255, 255, 0)
+  );
+  opacity: 0;
+  animation: light-ripple var(--light-ripple) var(--ease);
+}
+
+@keyframes light-ripple {
+  from { opacity: 0.9; transform: scale(0.06); }
+  to { opacity: 0; transform: scale(1.9); }
+}
+
+/* New board: drop in along the diagonal. */
+.cell.tile-cascade {
+  animation: var(--drop-name) var(--spring-drop) var(--delay) backwards;
+}
+
+@keyframes tile-drop-even {
+  from { opacity: 0; transform: translateY(-110%) scale(0.75); }
+}
+
+@keyframes tile-drop-odd {
+  from { opacity: 0; transform: translateY(-110%) scale(0.75); }
+}
+
+/* Move: the new colour runs through the area, then ring by ring through the
+   captured tiles. Until its turn, a tile keeps the look it had. */
+.tile-recolour::before {
+  /* The filled gaps too, or they would change colour before the tile. */
+  inset: 0 var(--fill-right) var(--fill-bottom) 0;
+  background: var(--from);
+  animation: var(--recolour-name) var(--recolour) ease-out var(--delay) backwards;
+}
+
+@keyframes recolour-even { from { opacity: 1; } }
+@keyframes recolour-odd { from { opacity: 1; } }
+
+.cell.tile-absorb {
+  animation: tile-pop var(--capture-pop) ease-in-out var(--delay);
+}
+
+.tile-absorb::before {
+  background: var(--matte), var(--tile);
+  animation: tile-melt var(--recolour) ease-out var(--delay) backwards;
+}
+
+/* The outline and the filled gaps arrive with the tile, not before it. */
+.tile-absorb::after {
+  animation: tile-fill var(--recolour) ease-out var(--delay) backwards;
+}
+
+@keyframes tile-fill {
+  from { opacity: 0; }
+}
+
+/* The same in both directions, so a tile is a square all the way through. */
+@keyframes tile-pop {
+  22% { transform: scale(0.84); }
+  46% { transform: scale(1.1); }
+  70% { transform: scale(0.98); }
+}
+
+@keyframes tile-melt {
+  from { opacity: 1; }
+}
+
+/* Undo: tiles let go from the far end back towards the area. */
+.cell.tile-undo {
+  animation: tile-release var(--rewind-pop) ease-in-out var(--delay);
+}
+
+.tile-undo::before {
+  background: var(--board-bg);
+  animation: tile-dip var(--rewind-pop) ease-in-out var(--delay);
+}
+
+@keyframes tile-release {
+  50% { transform: scale(0.82); }
+}
+
+@keyframes tile-dip {
+  50% { opacity: 0.45; }
+}
+
+/* Hint: a breathing yellow line, with a dark one so it shows on gold too. */
+.cell.tile-dfs-tendril {
+  z-index: 3;
+}
+
+.tile-dfs-tendril::before {
+  background: none;
+  box-shadow:
+    inset 0 0 0 3px var(--yellow),
+    inset 0 0 0 5px #07070c;
+  opacity: 1;
+  animation: breathe var(--hint-breath) ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% { opacity: 0.35; }
+}
+
+/* ---------- Winning wave ----------
+
+   A won board is a single colour, so the tiles part again for the wave;
+   otherwise nobody could see them move. */
+
+.board.board-wave {
+  overflow: visible;
+}
+
+.board-wave .cell.flooded {
+  background: var(--matte), var(--tile);
+}
+
+.board-wave .cell.flooded::after {
+  content: none;
+}
+
+/* The rules that use these come from utils/wave.ts, where one curve per tile
+   holds all the waves. Here is only the high point of a full lift and of full
+   brightness. */
+@keyframes wave-lift {
+  from { transform: translateY(0) scale(1); }
+  to { transform: translateY(-16%) scale(1.18); }
+}
+
+@keyframes wave-light {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ---------- Capture label ---------- */
+
+.capture-spot {
+  position: absolute;
+  z-index: 6;
+  width: 0;
+  height: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.capture-label {
+  display: grid;
+  justify-items: center;
+  padding: 3px 10px;
+  border: 1px solid var(--on-yellow);
+  background: var(--yellow);
+  color: var(--on-yellow);
+  font-size: var(--t-lg);
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  rotate: -1deg;
+}
+
+.capture-label.is-big {
+  padding: 7px 16px;
+}
+
+.capture-label strong {
+  font-size: 1.375rem;
+}
+
+.capture-glow {
+  position: absolute;
+  inset: -4px;
+  border: 3px solid var(--current);
+  opacity: 0;
+  pointer-events: none;
+  animation: glow-once var(--capture-glow) ease-out;
+}
+
+@keyframes glow-once {
+  25% { opacity: 1; }
+}
+
+/* ---------- Loss ---------- */
+
+.board.board-lost {
+  animation: loss-glitch var(--loss-glitch) steps(1);
+}
+
+@keyframes loss-glitch {
+  0% {
+    transform: translate(-5px, 1px);
+    box-shadow: -5px 0 0 var(--cyan), 5px 0 0 var(--magenta);
+  }
+  35% {
+    transform: translate(4px, -1px);
+    box-shadow: 5px 0 0 var(--cyan), -5px 0 0 var(--magenta);
+  }
+  70% {
+    transform: translate(-2px, 0);
+    box-shadow: -2px 0 0 var(--cyan), 2px 0 0 var(--magenta);
+  }
+}
+
+.board-lost::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: #07070c;
+  opacity: 0.55;
+  pointer-events: none;
+  animation: fade-in var(--loss-dim) ease-out;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+.btn.is-suggested {
+  border-color: var(--text);
+}
+
+.btn.is-suggested::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 2px solid var(--accent);
+  border-radius: calc(var(--r-md) + 3px);
+  pointer-events: none;
+  animation: breathe var(--undo-breath) ease-in-out infinite;
+}
+
+.board-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s4);
+  padding: var(--s5);
+  background: var(--surface);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.board-empty p {
+  max-width: 300px;
+}
+
+/* ---------- Result ---------- */
+
+.result-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: var(--s2);
+  background: var(--scrim);
+}
+
+.result-card,
+.modal {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: 5px 5px 0 #000000;
+}
+
+.result-card {
+  display: grid;
+  gap: var(--s2);
+  width: 100%;
+  max-width: 340px;
+  padding: var(--s3) var(--s4) var(--s4);
+  font-size: var(--t-sm);
+  color: var(--text-muted);
+}
+
+.result-card:focus {
+  outline: none;
+}
+
+.result-card h2 {
+  font-size: var(--t-xl);
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.result-moves strong {
+  font-size: var(--t-lg);
+  color: var(--text);
+}
+
+.result-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s2);
+  margin-top: var(--s1);
+}
+
+.result-actions .btn {
+  padding: 0 var(--s2);
+}
+
+.chart figcaption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s2);
+  font-size: var(--t-xs);
+}
+
+.chart-plot {
+  position: relative;
+  height: 56px;
+  margin: var(--s3) 5px 0;
+  border-bottom: 1px solid var(--border-strong);
+  touch-action: pan-y;
+}
+
+.chart-plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.chart-plot polyline,
+.chart-cross {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.chart-plot .chart-cross {
+  stroke: var(--border-strong);
+  stroke-width: 1px;
+}
+
+.chart-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.chart-ends {
+  display: flex;
+  justify-content: space-between;
+  margin: 2px 5px 0;
+  font-size: var(--t-label);
+  line-height: 1.3;
+}
+
+/* ---------- Toolbar ---------- */
+
+.toolbar {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--s2);
+  /* Clear of the board's printed shadow. */
+  margin-top: var(--s1);
+}
+
+.toolbar .btn {
+  padding: 0 var(--s1);
+}
+
+.is-busy svg {
+  animation: breathe var(--solver-thinking) ease-in-out infinite;
+}
+
+@media (max-width: 640px) {
+  .has-caption {
+    flex-direction: column;
+    gap: 3px;
+    font-size: var(--t-label);
+    line-height: 1.1;
+  }
+
+  .has-caption[data-tip]::after {
+    display: none;
+  }
+}
+
+@media (max-width: 400px) {
+  .brand {
+    gap: var(--s2);
+  }
+
+  .header .icon-btn {
+    width: 44px;
+  }
+}
+
+@media (max-width: 350px) {
+  .brand h1 {
+    font-size: 1.25rem;
+  }
+
+  .header-actions {
+    gap: 2px;
+  }
+
+  .header .icon-btn {
+    width: 40px;
+  }
+
+  .level-bar .btn-new {
+    padding: 0 var(--s3);
+  }
+
+  .message {
+    min-height: 44px;
+  }
+
+  .message p {
+    padding-block: 5px;
+  }
+
+  .toolbar {
+    gap: 6px;
+  }
+}
+
+/* ---------- Move log ---------- */
+
+.move-log {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  min-width: 0;
+  height: 40px;
+}
+
+.move-log p {
+  font-size: var(--t-xs);
+  color: var(--text-muted);
+}
+
+.move-log ol {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.move-log ol:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Each entry carries its own stretch of the line. */
+.move-log li {
+  position: relative;
+  display: grid;
+  flex: 0 0 22px;
+  place-items: center;
+  background: linear-gradient(var(--border-strong) 0 0) center / 100% 1px no-repeat;
+}
+
+.move-log li::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  /* Mixed with the text colour, so every tile colour shows on both pages. */
+  border: 1px solid color-mix(in srgb, var(--tile), var(--text) 45%);
+  background: var(--tile);
+  rotate: 45deg;
+  animation: move-in var(--normal) ease-out;
+}
+
+.move-log li.is-ahead::before {
+  background: var(--bg);
+}
+
+@keyframes move-in {
+  from { opacity: 0; transform: scale(0.3); }
+}
+
+/* ---------- Dialogs ---------- */
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: var(--s4);
+  background: var(--scrim);
+}
+
+.modal {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: var(--s5);
+}
+
+.modal h2 {
+  font-size: var(--t-lg);
+  line-height: 1.3;
+}
+
+.modal p {
+  margin-top: var(--s2);
+  color: var(--text-muted);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s2);
+  margin-top: var(--s5);
+}
+
+/* ---------- How to play ---------- */
+
+.help {
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  font-size: var(--t-sm);
+}
+
+.help h2 {
+  font-size: var(--t-md);
+}
+
+.help-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: var(--control);
+  padding: 0 var(--s4);
+  border: 0;
+  border-radius: var(--r-lg);
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.help-toggle:hover {
+  background: var(--surface-hover);
+}
+
+.help-toggle:focus-visible {
+  outline-offset: -3px;
+}
+
+.help-toggle svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.75;
+  color: var(--text-muted);
+  transition: transform var(--normal) var(--ease);
+}
+
+.help-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.help-body {
+  display: grid;
+  gap: var(--s4);
+  padding: var(--s2) var(--s4) var(--s4);
+  color: var(--text-muted);
+}
+
+.help-body .label {
+  margin-bottom: 10px;
+}
+
+.help-body strong {
+  color: var(--text);
+}
+
+.help-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s4);
+  margin-bottom: var(--s2);
+}
+
+.help-keys li {
+  white-space: nowrap;
+}
+
+.help-credit {
+  margin-top: var(--s2);
+  font-size: var(--t-xs);
+}
+
+kbd {
+  display: inline-block;
+  min-width: 24px;
+  padding: 2px 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--t-xs);
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Larger screens ---------- */
+
+@media (min-width: 641px) {
+  .backdrop::before {
+    --in: 8px;
+    --arm: 5px;
+  }
+
+  .app {
+    padding: var(--s3) var(--s5) var(--s5);
+  }
+
+  .shell > * {
+    --around-board: 360px;
+  }
+
+  .help-body > section {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+  }
+
+  .help-body .label {
+    grid-row: 1 / span 2;
+    justify-self: start;
+    align-self: start;
+    margin: 2px 0 0;
+  }
+}
+
+/* A phone has no side margin to speak of: only the corners get dots. */
+@media (max-width: 640.98px) {
+  .dot-corner {
+    --strip: 1px 1px;
+  }
+
+  /* What is left under a board as wide as the screen. */
+  .dot-corner.at-bottom {
+    --reach: clamp(1px, 100cqh - 100cqw - 290px, 170px);
+  }
+}
+
+/* The strip above the board pays for its height here, so that the board and the
+   buttons under it stay where they were. */
+@media (max-width: 1099.98px) {
+  .game {
+    gap: var(--s2);
+  }
+
+  /* With hardly any margin the dots reach these lines, so they fade out in the
+     page colour around the text. */
+  .board-file :is(.label, dl),
+  .move-log :is(.label, p),
+  .btn[aria-disabled="true"] {
+    background-color: var(--bg);
+  }
+
+  .board-file :is(.label, dl),
+  .move-log :is(.label, p) {
+    box-shadow: 0 0 6px 5px var(--bg);
+  }
+
+  .board-file {
+    min-height: 16px;
+  }
+
+  .counter {
+    padding-block: 6px 8px;
+  }
+
+  .toolbar {
+    margin-top: 0;
+  }
+}
+
+/* ---------- Preferences ---------- */
+
+@media (prefers-contrast: more) {
+  :root,
+  :root[data-theme="light"] {
+    --border: var(--text-muted);
+    --border-strong: var(--text);
+    --text-muted: var(--text);
+    --dots: 0;
+    --dots-peak: 0;
+  }
+}
+
+/* Reduced motion: nothing moves. Effects that carry meaning become one short
+   fade, hints and suggestions stay as steady outlines, the rest is dropped. */
+@keyframes tile-fade-even { from { opacity: 0; } }
+@keyframes tile-fade-odd { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .cell.tile-cascade,
+  .cell.tile-absorb,
+  .cell.tile-undo {
+    animation: var(--fade-name) var(--reduced-fade) ease-out !important;
+  }
+
+  .board.board-wave,
+  .board.board-lost::after {
+    animation: fade-in var(--reduced-fade) ease-out !important;
+  }
+
+  .tile-recolour::before {
+    animation: var(--recolour-name) var(--reduced-fade) ease-out !important;
+  }
+
+  .cell:active {
+    transform: none;
+    opacity: 0.6;
+  }
+}

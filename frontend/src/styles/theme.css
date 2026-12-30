@@ -1,0 +1,116 @@
+/* Design tokens. Dark is the base; index.html and usePreferences set data-theme
+   on <html>, and "light" swaps in the values further down. The tile colours
+   (--c0, --ink0, --line0 and so on) come from utils/colours.ts. */
+:root {
+  color-scheme: dark;
+
+  --bg: #07070c;
+  --surface: #12121a;
+  --surface-hover: #1c1c27;
+  --surface-pressed: #0c0c12;
+  --border: #2a2a36;
+  --border-strong: #565466;
+  --text: #f4f1e8;
+  --text-muted: #a9a6b3;
+  --text-disabled: #848190;
+  --scrim: rgba(7, 7, 12, 0.76);
+
+  /* Print inks. The first three are decoration and look the same in both
+     themes; --accent is the one to use for text and lines. */
+  --cyan: #22e6f2;
+  --magenta: #ff2e92;
+  --yellow: #ffe600;
+  --on-yellow: #12121a;
+  --accent: var(--cyan);
+  --focus: var(--cyan);
+  /* The corner dots at rest, and at the top of the wave. */
+  --dots: 0.45;
+  --dots-peak: 0.9;
+  --grid: color-mix(in srgb, var(--text) 4%, transparent);
+  --marks: color-mix(in srgb, var(--text) 38%, transparent);
+
+  /* The one filled button */
+  --primary: #f4f1e8;
+  --primary-hover: #ffffff;
+  --primary-pressed: #d9d5c8;
+  --on-primary: #12121a;
+
+  /* The tray is dark in both themes, so the tile colours never change. */
+  --board-bg: #0b0b12;
+  --outline: #f4f1e8;
+  --matte: linear-gradient(rgba(255, 255, 255, 0.08), rgba(0, 0, 0, 0.16));
+  --board-edge: #3b3b49;
+  /* A black plate with a thin edge, or it would vanish on the dark page. */
+  --shadow-print: 5px 5px 0 #000000, 5px 5px 0 1px var(--border);
+
+  --track: #2a2a36;
+  --bar: var(--cyan);
+  --bar-low: #ffb020;
+  --bar-critical: #ff4053;
+
+  --ok: #57dba0;
+  --low: #ffb020;
+  --danger: #ff7480;
+
+  /* Spacing */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+
+  /* Radius */
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 12px;
+
+  /* Type */
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-title: "Anton", Impact, "Arial Narrow", sans-serif;
+  --t-label: 0.6875rem;
+  --t-xs: 0.75rem;
+  --t-sm: 0.8125rem;
+  --t-md: 0.9375rem;
+  --t-lg: 1.125rem;
+  --t-xl: 1.75rem;
+  --t-score: 2rem;
+
+  --control: 48px;
+
+  /* Durations and springs are set from animations/timings.ts. */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #f4f1e8;
+  --surface: #fcfaf4;
+  --surface-hover: #ebe7da;
+  --surface-pressed: #dfdacb;
+  --border: #cbc6b7;
+  --border-strong: #85806f;
+  --text: #12121a;
+  --text-muted: #55535f;
+  --text-disabled: #6a6772;
+  --scrim: rgba(18, 18, 26, 0.6);
+
+  --accent: #00727f;
+  --focus: #00727f;
+  --dots: 0.55;
+  --dots-peak: 0.95;
+  --grid: color-mix(in srgb, var(--text) 6%, transparent);
+
+  /* Off-white would vanish on this page, so the pair is swapped. */
+  --primary: #12121a;
+  --primary-hover: #2f2f3d;
+  --primary-pressed: #000000;
+  --on-primary: #f4f1e8;
+
+  --board-edge: #12121a;
+  --shadow-print: 5px 5px 0 #12121a;
+
+  --ok: #11674b;
+  --low: #8a5200;
+  --danger: #b0173c;
+}
