@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SOLVER } from "../animations/timings";
 import { sound } from "../audio/sound";
-import { isLocalGame } from "../engine/localGame";
-import * as gameService from "../services/game";
+import * as gameApi from "../services/gameApi";
 import { isUnknownGameError } from "../services/gameApi";
 import type {
   BoardVisualEffects,
@@ -187,7 +186,7 @@ export function useGame() {
       markBusy(true);
       cancelEffects();
       try {
-        const reply = await gameService.newGame(chosenPreset, seed);
+        const reply = await gameApi.newGame({ preset: chosenPreset, seed });
         setCurrentSeed(seed);
         setSessionLost(false);
         setMoveLog([]);
@@ -235,7 +234,7 @@ export function useGame() {
       pickIdRef.current += 1;
       setPick({ id: pickIdRef.current, index: from });
       try {
-        const reply = await gameService.sendMove(game.gameId, colour);
+        const reply = await gameApi.sendMove(game.gameId, colour);
         const added = reply.added ?? [];
         navigator.vibrate?.(added.length > 0 ? 12 : [15, 45, 15]);
         sound.capture(colour, added.length, reply.n);
@@ -258,7 +257,7 @@ export function useGame() {
     markBusy(true);
     cancelEffects();
     try {
-      const reply = await gameService.undo(game.gameId);
+      const reply = await gameApi.undo(game.gameId);
       sound.undo();
       const nextFlooded = new Set(reply.flooded);
       const removed = game.flooded.filter((id) => !nextFlooded.has(id));
@@ -280,7 +279,7 @@ export function useGame() {
     markBusy(true);
     cancelEffects();
     try {
-      const reply = await gameService.redo(game.gameId);
+      const reply = await gameApi.redo(game.gameId);
       sound.redo();
       const prevFlooded = new Set(game.flooded);
       const added = reply.flooded.filter((id) => !prevFlooded.has(id));
@@ -298,7 +297,7 @@ export function useGame() {
     markBusy(true);
     cancelEffects();
     try {
-      const reply = await gameService.reset(game.gameId);
+      const reply = await gameApi.reset(game.gameId);
       setMoveLog([]);
       applyReply(reply, {
         cascade: true,
@@ -316,18 +315,14 @@ export function useGame() {
     if (!game || busyRef.current || game.status !== "playing") return;
     markBusy(true);
     try {
-      const res = await gameService.getHint(game.gameId);
+      const res = await gameApi.getHint(game.gameId);
       if (res.colour === null || res.colour === undefined) {
         showMessage("Board is already solved.", "hint");
       } else {
         const tendrilOrder = traceDfsTendril(game, res.colour);
         sound.hint();
         setEffects((prev) => ({ ...prev, tendrilOrder }));
-        const tag = res.movesAhead
-          ? `best looking ${res.movesAhead} moves ahead`
-          : res.optimal
-            ? "optimal"
-            : "best within node limit";
+        const tag = res.optimal ? "optimal" : "best within node limit";
         showMessage(`Hint: try ${res.colour + 1}, ${colourName(res.colour)} (${tag}).`, "hint");
       }
     } catch (err) {
@@ -343,15 +338,10 @@ export function useGame() {
     markBusy(true);
     cancelEffects();
     setIsSolving(true);
-    showMessage(
-      isLocalGame(game.gameId)
-        ? "Solving..."
-        : "Solving... hard boards can take up to 30 seconds.",
-      "hint"
-    );
+    showMessage("Solving... hard boards can take up to 30 seconds.", "hint");
 
     try {
-      const res = await gameService.solve(game.gameId);
+      const res = await gameApi.solve(game.gameId);
       const steps = res.steps ?? [];
       setMoveLog((log) =>
         addMoves(
@@ -366,11 +356,9 @@ export function useGame() {
       const finish = () => {
         stopPlayback();
         applyReply(res.state);
-        const note = res.greedy
-          ? "Solved by always taking the biggest capture"
-          : res.optimal
-            ? "Optimal"
-            : "Best found, not proven optimal";
+        const note = res.optimal
+          ? "Optimal"
+          : "Best found, not proven optimal";
         showMessage(
           `${note} (${res.moves.length} ${res.moves.length === 1 ? "move" : "moves"}).`,
           res.optimal ? "win" : "hint"

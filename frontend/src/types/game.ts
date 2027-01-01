@@ -1,8 +1,6 @@
 /** Boards the server makes and keeps. */
 export type ServerPreset = "12-easy" | "12-hard" | "16-easy" | "16-hard";
-/** Boards that run in the browser: size, then number of colours. */
-export type LocalPreset = "12-7" | "12-8" | "16-8";
-export type PresetKey = ServerPreset | LocalPreset;
+export type PresetKey = ServerPreset;
 
 export type GameStatus = "playing" | "won" | "lost" | "solved_by_computer";
 
@@ -30,8 +28,6 @@ export interface MoveReply extends GameStateReply {
 export interface HintReply {
   colour: number | null;
   optimal: boolean;
-  /** Set when the hint comes from looking this many moves ahead. */
-  movesAhead?: number;
 }
 
 export interface SolveStep {
@@ -44,8 +40,6 @@ export interface Solution {
   moves: number[];
   steps: SolveStep[];
   optimal: boolean;
-  /** Set when it always took the biggest capture, without searching. */
-  greedy?: boolean;
   state: GameStateReply;
 }
 
